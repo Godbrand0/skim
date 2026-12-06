@@ -97,6 +97,10 @@ export class Store {
   byTx(txHash: string): DepositRow[] {
     return this.db.prepare("SELECT * FROM deposits WHERE tx_hash = ? ORDER BY nonce ASC").all(txHash.toLowerCase()) as unknown as DepositRow[];
   }
+  /** The newest deposits across every lane, newest first (by when the relayer first saw them). */
+  recent(limit: number): DepositRow[] {
+    return this.db.prepare("SELECT * FROM deposits ORDER BY created_at DESC, nonce DESC LIMIT ?").all(limit) as unknown as DepositRow[];
+  }
   byId(id: string): DepositRow | undefined {
     return this.db.prepare("SELECT * FROM deposits WHERE id = ?").get(id) as unknown as DepositRow | undefined;
   }

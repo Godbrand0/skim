@@ -19,6 +19,7 @@ Status: **built and tested locally, not deployed.** Both contracts, the relayer 
 | Ops docs | `docs/PILOT.md` ($1 mainnet pilot), `docs/PILOT_RESULT.md` (pilot passed 19 Oct 2026), `docs/DEPLOY.md`, `docs/RUNBOOK.md` | written |
 | Mainnet pilot | contracts live on Base and Mezo with a $1 float | **passed**: 0.8 mUSDC in, 0.75 USDC out; see `docs/PILOT_RESULT.md` |
 | Reverse direction (USDC on Base to mUSDC on Mezo) | relayer lanes, deploy scripts, website switch, docs | built and passes the local end-to-end test; mainnet pilot steps in `docs/PILOT_ENTER.md` |
+| Analytics page | `frontend/analytics.html` (served at `/analytics`, public but not linked from the site) | volume by day and direction, per-lane stats, float and treasury liquidity, MUSD peg, operations log, every transfer with CSV export. Mezo history comes from the chain (seeded from `frontend/public/analytics-snapshot.json`, refresh with `npm run snapshot` in `frontend/`), Base state is read live, exact fees come from the relayer's `/api/activity` when it is up |
 | Public docs page | `frontend/docs.html` (served at `/docs.html`) | user guide, fees, trust model, contracts, API reference, operations, FAQ; live limits and addresses come from the relayer API |
 
 ---

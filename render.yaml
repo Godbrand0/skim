@@ -49,6 +49,11 @@ services:
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
+    # The analytics page is public but unlisted: nothing links to it, it lives at /analytics.
+    routes:
+      - type: rewrite
+        source: /analytics
+        destination: /analytics.html
     envVars:
       - key: NODE_VERSION
         value: "24"

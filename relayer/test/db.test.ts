@@ -49,3 +49,14 @@ test("rows from the two lanes are kept apart and counted separately", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("recent lists deposits across lanes, newest first, up to the limit", () => {
+  const store = new Store(openDb(":memory:"));
+  const base = { tx_hash: "0xt", block_number: 1, sender: "0xs", token: "0xk", asset: "musdc", amount: "1", recipient: "0xr" };
+  store.insertDeposit({ ...base, id: "0x01", lane: "exit", nonce: 0 });
+  store.insertDeposit({ ...base, id: "0x02", lane: "enter", nonce: 0 });
+  store.insertDeposit({ ...base, id: "0x03", lane: "exit", nonce: 1 });
+  store.db.exec("UPDATE deposits SET created_at = 100 WHERE id = '0x01'; UPDATE deposits SET created_at = 300 WHERE id = '0x02'; UPDATE deposits SET created_at = 200 WHERE id = '0x03';");
+  assert.deepEqual(store.recent(10).map((r) => r.id), ["0x02", "0x03", "0x01"]);
+  assert.deepEqual(store.recent(2).map((r) => r.id), ["0x02", "0x03"]);
+});

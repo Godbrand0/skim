@@ -159,6 +159,20 @@ export function startServer(cfg: Config, c: Clients, store: Store): http.Server 
         }, origin);
       }
 
+      // The ledger as the relayer holds it: exact fees, payouts and payout transactions for the analytics page. Everything
+      // here is already public on-chain. A host that wipes its disk only has rows since the last restart, which the page says.
+      if (path === "/api/activity") {
+        const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 500) || 500, 1), 2000);
+        const rows = store.recent(limit).map((r) => ({
+          ...publicRow(r),
+          txHash: r.tx_hash,
+          sender: r.sender,
+          grossUsdc: r.gross_micro ? formatMicro(BigInt(r.gross_micro)) : null,
+          createdAt: r.created_at,
+        }));
+        return json(res, 200, { rows, counts: store.counts() }, origin);
+      }
+
       if (path === "/api/config") {
         const [tc, fs, price, peg] = await Promise.all([tokenConfigs(exit), floatOf(exit), btcPrice(), readPeg(c, cfg)]);
         // The Base to Mezo lanes that pay a token (mUSDC, or MUSD) share one shape.
