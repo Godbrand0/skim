@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/analytics", "destination": "/analytics.html" }]
+}

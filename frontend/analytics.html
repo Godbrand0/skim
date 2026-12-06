@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Skim analytics</title>
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="Everything that has moved through Skim: volume, directions, liquidity, operations and every transfer, read from the chain." />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/analytics.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="shell top-in">
+        <a class="brand" href="/">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14c4-6 8-6 12 0s8 6 16-1v9c-8 7-12 7-16 1s-8-6-12 0z" /></svg>
+          Skim
+        </a>
+        <nav class="top-nav" aria-label="Site">
+          <a href="/docs.html">Docs</a>
+          <a class="button-link" href="/">Open the bridge</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell an">
+      <div class="an-head">
+        <div>
+          <h1>Skim analytics</h1>
+          <p class="lead">Every transfer, payout, refill and swap that has gone through Skim, read from Mezo and Base.</p>
+        </div>
+        <div class="sync">
+          <p id="sync-status" class="muted" role="status" aria-live="polite">Starting…</p>
+          <div class="sync-bar" id="sync-bar" hidden><span id="sync-fill"></span></div>
+          <button id="refresh" class="ghost" type="button" disabled>Refresh</button>
+        </div>
+      </div>
+
+      <section aria-labelledby="kpi-h" class="block">
+        <h2 id="kpi-h" class="sr-only">Totals</h2>
+        <dl class="kpis" id="kpis"></dl>
+      </section>
+
+      <section aria-labelledby="vol-h" class="block card-plain">
+        <div class="block-head">
+          <div>
+            <h2 id="vol-h">Volume by day</h2>
+            <p class="hint">Dollar value of transfers that were paid out, by direction.</p>
+          </div>
+          <div class="controls">
+            <div class="seg" role="group" aria-label="Time range" id="range">
+              <button type="button" data-range="7">7D</button>
+              <button type="button" data-range="30">30D</button>
+              <button type="button" data-range="all" aria-pressed="true">All</button>
+            </div>
+            <button type="button" class="linklike" id="vol-toggle" aria-expanded="false" aria-controls="vol-table">Show as table</button>
+          </div>
+        </div>
+        <ul class="legend" id="vol-legend"></ul>
+        <div class="chart" id="vol-chart"></div>
+        <div id="vol-table" hidden></div>
+      </section>
+
+      <section aria-labelledby="dir-h" class="block">
+        <h2 id="dir-h">Directions</h2>
+        <div class="lanes" id="lanes"></div>
+      </section>
+
+      <section aria-labelledby="liq-h" class="block">
+        <h2 id="liq-h">Liquidity</h2>
+        <p class="hint">What each float can pay right now, how much of today's limit is used, and what the treasuries hold.</p>
+        <div class="floats" id="floats"></div>
+        <div class="side-by-side">
+          <div class="card-plain" id="treasury"></div>
+          <div class="card-plain" id="peg"></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="ops-h" class="block card-plain">
+        <div class="block-head">
+          <div>
+            <h2 id="ops-h">Operations</h2>
+            <p class="hint">Refills, swaps, float funding and admin changes on Mezo.</p>
+          </div>
+          <div class="controls">
+            <label class="sel">Show
+              <select id="ops-kind">
+                <option value="all">Everything</option>
+                <option value="money">Refills, swaps and funding</option>
+                <option value="admin">Admin changes</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap"><table class="grid" id="ops"></table></div>
+      </section>
+
+      <section aria-labelledby="act-h" class="block card-plain">
+        <div class="block-head">
+          <div>
+            <h2 id="act-h">Activity</h2>
+            <p class="hint" id="act-hint">Every transfer, newest first.</p>
+          </div>
+          <div class="controls">
+            <label class="sel">Direction
+              <select id="f-lane">
+                <option value="all">All</option>
+                <option value="exit">Mezo to Base</option>
+                <option value="enter">Base to Mezo (mUSDC)</option>
+                <option value="musd">Base to Mezo (MUSD)</option>
+              </select>
+            </label>
+            <label class="sel">Status
+              <select id="f-status">
+                <option value="all">All</option>
+                <option value="paid">Paid</option>
+                <option value="pending">Waiting</option>
+                <option value="review">Needs review</option>
+              </select>
+            </label>
+            <label class="sel search">Search
+              <input id="f-q" type="search" placeholder="Address or tx hash" autocomplete="off" spellcheck="false" />
+            </label>
+            <button type="button" class="ghost small" id="csv">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table class="grid" id="activity"></table></div>
+        <button type="button" class="ghost small more" id="more" hidden>Show more</button>
+      </section>
+
+      <section class="block notes" aria-labelledby="src-h">
+        <h2 id="src-h">Where these numbers come from</h2>
+        <ul>
+          <li><strong>Mezo</strong>: every deposit, payout, refill, swap and admin event is read from the chain, from the first deployment onward.</li>
+          <li><strong>Base</strong>: payout status, float balance, limits and treasury balance are read live. Base's public RPC does not serve old event logs, so Base-to-Mezo deposit amounts and Mezo-to-Base payout transactions come from the relayer's ledger when it has them.</li>
+          <li>Values marked <span class="est">≈</span> are worked out from the fee rule (the percentage with its minimum) because the exact figure isn't available. Dollar values for MUSD and BTC use today's prices.</li>
+        </ul>
+      </section>
+    </main>
+
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+    <script type="module" src="/src/analytics.ts"></script>
+  </body>
+</html>
