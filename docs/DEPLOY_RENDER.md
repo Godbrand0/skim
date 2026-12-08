@@ -66,7 +66,7 @@ If it exits with "Missing required env var" or "No contract code", an address in
 Each service gets an address like `https://skim-relayer.onrender.com` (yours may have a suffix). Then:
 
 1. On `skim-app`, set `VITE_API_URL` to the **relayer's** address (no trailing slash) and let it redeploy.
-2. On `skim-relayer`, set `CORS_ORIGIN` to the **website's** exact address (for example `https://skim-app.onrender.com`) and let it restart.
+2. On `skim-relayer`, set `CORS_ORIGIN` to the **website's** exact address (for example `https://skim-app.onrender.com`) and let it restart. To let partner sites call the API too (Taskify's "To Base" tab), list them comma-separated: `https://skim.example,https://taskify.example`.
 
 ### 4. Check it
 

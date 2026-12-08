@@ -20,10 +20,12 @@ services:
         value: https://rpc-http.mezo.boar.network
       - key: BASE_RPC_URL
         value: https://mainnet.base.org
+      # The Mezo deposit contract with the MUSD peg guard (MUSD and mUSDC). Render re-applies these values whenever
+      # this file changes, so they must match what the relayer should run; the first contract (0x7C7a…) is retired.
       - key: DEPOSIT_ADDRESS
-        value: "0x7C7ad1bEa23Eea0189e94Ec42D20d3DA604DaDE6"
+        value: "0xBc627912d5bed789052F81Cbe626b683905feC36"
       - key: DEPOSIT_START_BLOCK
-        value: "12613337"
+        value: "12919612"
       - key: FLOAT_ADDRESS
         value: "0x4891b3f06C3b9AA33C6DBFa45CacD3C5922Ef17A"
       - key: TREASURY_ADDRESS

@@ -11,6 +11,7 @@ import type { Store, DepositRow } from "./db.ts";
 import { btcPayoutWei, feeMicro, formatMicro, grossMicro, musdForUsdMicro, parseDecimal, quote, satsToWei, weiToSats, weiToUsdMicro } from "./pricing.ts";
 import type { Asset } from "./pricing.ts";
 import { metaKey } from "./processor.ts";
+import { corsFor } from "./cors.ts";
 import { clientIp } from "./clientIp.ts";
 
 interface AssetInfo {
@@ -39,6 +40,7 @@ function json(res: http.ServerResponse, status: number, body: unknown, origin: s
     "access-control-allow-origin": origin,
     "access-control-allow-methods": "GET, OPTIONS",
     "cache-control": "no-store",
+    vary: "Origin",
   });
   res.end(JSON.stringify(body, (_k, v) => (typeof v === "bigint" ? v.toString() : v)));
 }
@@ -105,7 +107,7 @@ export function startServer(cfg: Config, c: Clients, store: Store): http.Server 
   const floatOf = (lane: Lane) => readFloatState(clientFor(c, lane.dst), lane.floatAddress);
 
   const server = http.createServer(async (req, res) => {
-    const origin = cfg.corsOrigin;
+    const origin = corsFor(cfg.corsOrigin, req.headers.origin);
     try {
       if (req.method === "OPTIONS") return json(res, 204, {}, origin);
       // HEAD is allowed so uptime monitors (which default to it) work; node drops the body itself.

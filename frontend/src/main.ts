@@ -23,7 +23,7 @@ import { TOKEN_STYLE, fmt, fmtBalance, parseAmount, short } from "./format.ts";
 import { fetchConfigWithRetry, fetchDeposit, fetchQuote } from "./api.ts";
 import { createSelect } from "./select.ts";
 import type { SelectOption } from "./select.ts";
-import { hasWallet, onWalletChange, requestAccount, switchToChain, walletClients } from "./wallet.ts";
+import { hasWallet, initPrivy, isEmbeddedWallet, onWalletChange, privyLogin, privyLogout, requestAccount, switchToChain, usesPrivy, walletClients } from "./wallet.ts";
 import type { ChainKey } from "./wallet.ts";
 
 // ---------- direction ----------
@@ -272,6 +272,15 @@ function renderSelects(): void {
 // ---------- wallet and balances ----------
 
 async function connect(): Promise<void> {
+  if (usesPrivy()) {
+    // Signed in: the button signs out. Signed out: Privy's window offers email, Google and browser wallets.
+    if (state.account) {
+      if (window.confirm(`Sign out of ${short(state.account)}?`)) await privyLogout();
+    } else {
+      await privyLogin();
+    }
+    return;
+  }
   try {
     const { account, chainId } = await requestAccount();
     state.account = account;
@@ -289,6 +298,7 @@ if (hasWallet()) {
   onWalletChange({
     account: (a) => {
       state.account = a;
+      if (a && !recipientEl.value) recipientEl.value = a;
       state.allowance = 0n;
       void refreshAllowance().then(render);
       void refreshBalances();
@@ -392,7 +402,8 @@ function render(): void {
   const srcName = d?.srcName ?? "Mezo";
   const payout = d?.payoutToken ?? "USDC";
 
-  connectBtn.textContent = state.account ? short(state.account) : "Connect wallet";
+  connectBtn.textContent = state.account ? short(state.account) : usesPrivy() ? "Sign in" : "Connect wallet";
+  connectBtn.title = state.account && usesPrivy() ? "Sign out" : "";
   useWalletBtn.hidden = !state.account || recipientEl.value.trim().toLowerCase() === state.account.toLowerCase();
   flipBtn.hidden = !enterCfg();
 
@@ -407,7 +418,10 @@ function render(): void {
   $("from-dot").className = `dot ${d?.src === "base" ? "base" : "mezo"}`;
   $("to-dot").className = `dot ${d?.dst === "mezo" ? "mezo" : "base"}`;
   $("recipient-label").textContent = `${dstName} address that receives the ${payout}`;
-  $("recipient-hint").textContent = `Use an address you control on ${dstName}. Transfers can't be undone.`;
+  $("recipient-hint").textContent =
+    isEmbeddedWallet() && d?.id !== "enter" && recipientEl.value.trim().toLowerCase() === state.account?.toLowerCase()
+      ? `This is your Taskify wallet's address on ${dstName}. To cash out, paste your exchange's (for example Coinbase's) USDC deposit address on ${dstName} instead. Transfers can't be undone.`
+      : `Use an address you control on ${dstName}. Transfers can't be undone.`;
   $("to-note").textContent =
     d?.id === "enter" ? `We cover the Mezo network fee. You'll need a little BTC on Mezo to move your ${payout}.` : "We cover the Base network fee";
   $("q-route").textContent = routeText(d, a);
@@ -476,7 +490,7 @@ function render(): void {
     label = "Loading…";
     disabled = true;
   } else if (!state.account) {
-    label = "Connect wallet";
+    label = usesPrivy() ? "Sign in" : "Connect wallet";
   } else if (state.chainId !== d.srcChainId) {
     label = `Switch to ${srcName}`;
   } else if (!isAddress(recipientEl.value.trim())) {
@@ -733,6 +747,7 @@ connectBtn.addEventListener("click", () => void connect());
 actionBtn.addEventListener("click", () => void onAction());
 
 async function boot(): Promise<void> {
+  void initPrivy();
   renderSelects();
   render();
   try {
