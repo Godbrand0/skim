@@ -17,6 +17,8 @@ const cleanUrls = (): Plugin => {
 
 export default defineConfig({
   plugins: [cleanUrls()],
+  // privy.tsx is the only React file (Privy sign-in); it is loaded on demand.
+  esbuild: { jsx: "automatic" },
   build: {
     target: "es2022",
     sourcemap: false,
