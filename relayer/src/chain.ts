@@ -10,7 +10,7 @@ export const mezo = defineChain({
   id: 31612,
   name: "Mezo",
   nativeCurrency: { name: "Bitcoin", symbol: "BTC", decimals: 18 },
-  rpcUrls: { default: { http: ["https://rpc-http.mezo.boar.network"] } },
+  rpcUrls: { default: { http: ["https://mainnet.mezo.public.validationcloud.io"] } },
   blockExplorers: { default: { name: "Mezo Explorer", url: "https://explorer.mezo.org" } },
 });
 
