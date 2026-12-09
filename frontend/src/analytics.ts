@@ -905,6 +905,12 @@ async function load(): Promise<void> {
   const bar = $("sync-bar");
   try {
     if (!cache.last) cache = await seedFromSnapshot(cache);
+    // Draw what's already known (the shipped snapshot or this browser's cache) before asking Mezo for anything newer,
+    // so a slow or failing Mezo RPC never leaves the page empty.
+    if (cache.last && !lastBuild) {
+      setStatus("Reading balances on Mezo and Base…");
+      await build().catch(() => undefined);
+    }
     setStatus(cache.last ? "Checking for new activity…" : "Reading Skim's history from Mezo…");
     cache = await syncMezo(cache, (done, total) => {
       if (total > 3) {
@@ -916,16 +922,12 @@ async function load(): Promise<void> {
     saveCache(cache);
     bar.hidden = true;
     setStatus("Reading balances on Mezo and Base…");
-    const evs = decode(cache);
-    const exitIds = evs.filter((e) => e.name === "Deposit").map((e) => String(e.args.id) as Hex);
-    const [live, paidExit] = await Promise.all([readLive(), readPaid(exitIds)]);
-    state.model = buildModel(evs, live, paidExit, ledger, fee, cache.prices ?? {});
-    renderAll();
+    await build();
     setStatus(`Updated ${new Date().toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })} · Mezo block ${cache.last.toLocaleString()}`);
-    lastBuild = { evs, live, paidExit };
   } catch (e) {
     bar.hidden = true;
-    setStatus(`Couldn't update: ${(e as Error).message.split("\n")[0]}. Showing what was loaded before.`);
+    const upTo = lastBuild ? ` Showing activity up to Mezo block ${cache.last.toLocaleString()}.` : "";
+    setStatus(`Couldn't check for new activity: ${(e as Error).message.split("\n")[0]}.${upTo} Try Refresh in a minute.`);
   } finally {
     loading = false;
     btn.disabled = false;
@@ -933,6 +935,16 @@ async function load(): Promise<void> {
 }
 
 let lastBuild: { evs: Ev[]; live: Live; paidExit: Set<string> } | null = null;
+
+/** Builds the model from the cached events plus live balances, and draws it. */
+async function build(): Promise<void> {
+  const evs = decode(cache);
+  const exitIds = evs.filter((e) => e.name === "Deposit").map((e) => String(e.args.id) as Hex);
+  const [live, paidExit] = await Promise.all([readLive(), readPaid(exitIds)]);
+  state.model = buildModel(evs, live, paidExit, ledger, fee, cache.prices ?? {});
+  renderAll();
+  lastBuild = { evs, live, paidExit };
+}
 
 // The relayer can be asleep on a free host; don't hold the page for it, fold it in when it answers.
 async function loadLedger(): Promise<void> {

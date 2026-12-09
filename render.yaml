@@ -17,9 +17,9 @@ services:
         value: "24"
       # chains and the live pilot contracts (all public)
       - key: MEZO_RPC_URL
-        value: https://rpc-http.mezo.boar.network
+        value: https://mainnet.mezo.public.validationcloud.io
       - key: BASE_RPC_URL
-        value: https://mainnet.base.org
+        value: https://base-rpc.publicnode.com
       # The Mezo deposit contract with the MUSD peg guard (MUSD and mUSDC). Render re-applies these values whenever
       # this file changes, so they must match what the relayer should run; the first contract (0x7C7a…) is retired.
       - key: DEPOSIT_ADDRESS

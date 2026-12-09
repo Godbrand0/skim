@@ -3,7 +3,7 @@
 import { pad, toEventSelector, toFunctionSelector } from "viem";
 import type { Address, Hex } from "viem";
 
-export const MEZO_RPC = "https://rpc-http.mezo.boar.network";
+export const MEZO_RPC = "https://mainnet.mezo.public.validationcloud.io";
 export const MUSD_ADDR: Address = "0xdD468A1DDc392dcdbEf6db6e34E89AA338F9F186";
 export const MUSDC_ADDR: Address = "0x04671C72Aab5AC02A03c1098314b1BB6B560c197";
 
