@@ -31,6 +31,7 @@
             <li><a href="#overview">Overview</a></li>
             <li><a href="#how-it-works">How it works</a></li>
             <li><a href="#using-the-bridge">Using the bridge</a></li>
+            <li><a href="#taskify">Using Skim from Taskify</a></li>
             <li><a href="#fees-and-limits">Assets, fees and limits</a></li>
             <li><a href="#musd">MUSD on-chain</a></li>
             <li><a href="#trust-and-security">Trust and security</a></li>
@@ -103,10 +104,10 @@
           <h2>Using the bridge</h2>
           <p>The bridge opens in the Mezo to Base direction. Press the round switch button between the two panels to go the other way, from USDC on Base to mUSDC on Mezo. The button only appears once that direction is switched on. Everything below works the same in both directions, with the networks swapped.</p>
           <ol class="sequence">
-            <li><strong>Connect your wallet.</strong> Any browser wallet that supports custom networks works. If you are on another network, the button changes to <em>Switch to Mezo</em> and adds the network for you if needed (chain ID 31612, gas token BTC).</li>
+            <li><strong>Sign in.</strong> Press <em>Sign in</em> and choose email, Google, or a browser wallet such as MetaMask or Rabby. Email and Google sign-in use the same accounts as Taskify, so a Taskify user reaches the same wallet and balance here (see <a href="#taskify">Using Skim from Taskify</a>). A browser wallet works as before: if it is on another network, the button changes to <em>Switch to Mezo</em> and adds the network for you if needed (chain ID 31612, gas token BTC).</li>
             <li><strong>Pick the token you send.</strong> The dropdown lists mUSDC, MUSD and BTC with your balances. For BTC you enter whole sats.</li>
             <li><strong>Enter an amount.</strong> <em>Max</em> fills your balance, capped at the per-transfer maximum. When you send BTC it leaves a small reserve so you can still pay network fees. The panel on the right shows what you receive, estimated.</li>
-            <li><strong>Check the Base address.</strong> It defaults to your wallet. Use an address you control on Base. Transfers cannot be undone.</li>
+            <li><strong>Check the Base address.</strong> It defaults to your own address, which is fine for a browser wallet. If you signed in with email or Google, consider sending to a wallet or exchange account you already use on Base instead, so the USDC lands where you normally spend it. Transfers cannot be undone.</li>
             <li><strong>Approve, then bridge.</strong> For mUSDC and MUSD the first button is <em>Approve</em>, which allows the deposit contract to take exactly the amount you entered, never more. Then press <em>Bridge to Base</em>. BTC needs no approval.</li>
             <li><strong>Follow the progress.</strong> The tracker shows <em>Sent on Mezo</em>, <em>Confirming on Mezo</em> and <em>USDC sent on Base</em>, with links to both explorers.</li>
           </ol>
@@ -128,6 +129,30 @@
             <li>The amount shown is an estimate. The relayer sets the final amount when your deposit confirms, using the price at that moment.</li>
             <li>Sending to the wrong Base address cannot be fixed.</li>
           </ul>
+        </section>
+
+        <section id="taskify">
+          <h2>Using Skim from Taskify</h2>
+          <p><a href="https://www.taskifybounties.com" target="_blank" rel="noopener">Taskify</a> pays bounty winners in MUSD on Mezo. Many Taskify users sign in with email or Google and have never set up a browser wallet, so Skim works with Taskify accounts in two ways.</p>
+
+          <h3>Option 1: the "To Base" tab inside Taskify</h3>
+          <ol class="sequence">
+            <li><strong>Open Wallet on Taskify</strong> and choose the <em>To Base</em> tab. You stay signed in with your Taskify account.</li>
+            <li><strong>Enter an amount of MUSD</strong> and the Base address that should receive USDC. <em>Use my address</em> fills in your own address. An exchange deposit address on Base also works.</li>
+            <li><strong>Review.</strong> Taskify shows the estimated USDC you will receive and the fee, using Skim's live prices and limits. If an amount can't be paid right now, it tells you why before you send anything.</li>
+            <li><strong>Confirm.</strong> You approve the exact amount, then send the deposit. Taskify then follows your transfer until the USDC arrives and links both transactions.</li>
+          </ol>
+          <p>The first time the tab opens it can take up to a minute to connect, because Skim's service wakes from sleep.</p>
+
+          <h3>Option 2: sign in on Skim with your Taskify account</h3>
+          <p>Press <em>Sign in</em> on Skim and use the same method you use on Taskify. The same email or Google account opens the same wallet, with the same MUSD, and you can use the full bridge described above.</p>
+          <p><strong>Use the method you actually sign in with on Taskify.</strong> If you sign in to Taskify with a browser wallet or an email code and only added your Gmail to your Taskify profile, then "Sign in with Google" on Skim opens a new, empty wallet. To fix this, link Google to your login on Taskify (the <em>Link Google</em> prompt, or Settings). After that, both sign-in methods open the same wallet.</p>
+
+          <h3>Gas</h3>
+          <p>A withdrawal needs two small transactions on Mezo, an approval and the deposit, and Mezo gas is paid in BTC. Taskify gives new users a small amount of BTC for gas, which covers this. Each transaction costs a fraction of a cent.</p>
+
+          <h3>Limits during the pilot</h3>
+          <p>Skim is running with small limits while it is tested with real users. At the moment each transfer pays out at most about $1, each Base address can receive one such payout per UTC day, and there is a daily total for everyone. If you send a second withdrawal to the same Base address on the same day, it is not lost: it shows <em>Waiting</em> and is paid automatically after 00:00 UTC. The live values are in <a href="#fees-and-limits">Assets, fees and limits</a>.</p>
         </section>
 
         <section id="fees-and-limits">
@@ -180,7 +205,7 @@ you receive = value - fee</code></pre>
           </table>
 
           <h3>Why the limits exist</h3>
-          <p>Each deposit has a minimum and maximum enforced by the deposit contract, and the float has three payout caps enforced by the float contract: a maximum per transfer, a maximum per recipient per UTC day, and a maximum for all payouts per UTC day. They keep any single mistake or compromised key small. The defaults at launch are $25 per transfer, $50 per recipient per day and $300 per day, but the operator can raise or lower them.</p>
+          <p>Each deposit has a minimum and maximum enforced by the deposit contract, and the float has three payout caps enforced by the float contract: a maximum per transfer, a maximum per recipient per UTC day, and a maximum for all payouts per UTC day. They keep any single mistake or compromised key small. The operator sets them and can raise or lower them. During the current pilot they are deliberately small (about $1 per transfer and per recipient per day) so the service can be tested safely. The table above always shows the current values.</p>
         </section>
 
         <section id="musd">
@@ -543,7 +568,13 @@ cd frontend &amp;&amp; cp .env.example .env &amp;&amp; npm install &amp;&amp; np
           <p>The deposit contract rejects amounts outside the allowed range and tokens that are not enabled, and the transaction reverts so nothing is sent. Only the Base address is unrecoverable if you type the wrong one.</p>
 
           <h3>Can I send more than the maximum?</h3>
-          <p>Not in one transfer. Split it into several. Per-recipient and daily limits also apply. Larger amounts are better served by Mezo's own bridge, which has lower proportional fees.</p>
+          <p>Not in one transfer. You can split it into several, but the per-recipient daily limit still applies, so a second transfer to the same Base address on the same day waits until the next UTC day. Larger amounts are better served by Mezo's own bridge, which has lower proportional fees.</p>
+
+          <h3>Can I use my Taskify account on Skim?</h3>
+          <p>Yes. Sign in with the same email or Google account you use on Taskify and you get the same wallet and balance. Or stay on Taskify and use the <em>To Base</em> tab in its Wallet page. See <a href="#taskify">Using Skim from Taskify</a>.</p>
+
+          <h3>I signed in with Google and see an empty wallet. Where is my money?</h3>
+          <p>Your money is still in your usual wallet. You probably sign in to Taskify a different way, and your Gmail is only saved on your Taskify profile. Sign out, then sign in with the method you use on Taskify. To make Google work too, link Google to your login on Taskify.</p>
 
           <h3>Do I need BTC on Mezo?</h3>
           <p>Yes, a very small amount, because Mezo gas is paid in BTC. A deposit costs a fraction of a cent.</p>
