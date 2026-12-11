@@ -63,7 +63,7 @@ h2 { font-size: 1.1rem; margin-bottom: 10px; }
 .shell { width: 100%; max-width: 1280px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 .top-in { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; padding-bottom: 14px; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; }
-.mark { width: 26px; height: 26px; fill: var(--mezo); }
+.mark { width: auto; height: 32px; display: block; }
 .main { padding-bottom: 72px; }
 
 /* balances: one flex row across the top */

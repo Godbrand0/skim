@@ -1,0 +1,13 @@
+{
+  "name": "Skim",
+  "short_name": "Skim",
+  "description": "Small amounts between Mezo and Base.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#02092a",
+  "theme_color": "#02092a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
