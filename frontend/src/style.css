@@ -209,3 +209,8 @@ button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
 .peg.bad::before { background: var(--bad); }
 .sel-list li.is-disabled { cursor: not-allowed; opacity: 0.55; }
 .sel-list li.is-disabled:hover { background: transparent; }
+
+/* mainnet beta notice */
+.beta { background: color-mix(in srgb, var(--low) 14%, var(--bg)); border-bottom: 1px solid color-mix(in srgb, var(--low) 40%, var(--line)); }
+.beta-in { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding-top: 10px; padding-bottom: 10px; font-size: 0.875rem; line-height: 1.5; color: var(--text); }
+.beta-in a { color: var(--text); font-weight: 600; text-underline-offset: 3px; white-space: nowrap; }
