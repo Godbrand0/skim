@@ -41,6 +41,8 @@ export interface AppConfig {
   assets: AssetCfg[];
   fee: { percent: number; floorUsdc: string };
   floatAvailableUsdc: string;
+  /** The float's per-transfer payout cap, in USDC. */
+  maxPayoutUsdc?: string;
   paused: boolean;
   enter?: EnterCfg;
   /** USDC on Base to MUSD on Mezo. Null when the relayer has that lane switched off. */

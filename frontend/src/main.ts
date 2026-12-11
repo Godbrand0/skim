@@ -753,6 +753,8 @@ async function boot(): Promise<void> {
   try {
     state.config = await fetchConfigWithRetry(() => setMsg("Starting the service. This can take up to a minute…"));
     setMsg("");
+    const cap = Number(state.config.maxPayoutUsdc);
+    if (cap > 0) $("beta-limits").textContent = `up to $${cap.toLocaleString(undefined, { maximumFractionDigits: 2 })} per transfer, one payout per Base address per day`;
     // a link to #enter only works when the reverse direction is switched on
     if (state.direction === "enter" && !enterCfg()) state.direction = "exit";
     const d = dirInfo();
